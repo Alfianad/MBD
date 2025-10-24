@@ -1,0 +1,44 @@
+  version: '3.8'
+
+  services:
+    postgres:
+      container_name: postgres_ALFIAN
+      image: postgres:9
+      environment:
+        POSTGRES_USER: ${POSTGRES_USER:-postgres}
+        POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+        PGDATA: /data/postgres
+      volumes:
+        - postgres:/data/postgres
+      env_file:
+        - .env
+      ports:
+        - "44068:5432"
+      networks:
+        - postgres
+      restart: unless-stopped
+    
+    pgadmin:
+      container_name: pgadmin_ALFIAN
+      image: dpage/pgadmin4
+      environment:
+        PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-pgadmin4@pgadmin.org}
+        PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-}
+        PGADMIN_CONFIG_SERVER_MODE: 'False'
+      volumes:
+        - pgadmin:/var/lib/pgadmin
+      env_file:
+        - .env
+      ports:
+        - "${PGADMIN_PORT:-22068}:80"
+      networks:
+        - postgres
+      restart: unless-stopped
+
+  networks:
+    postgres:
+      driver: bridge
+
+  volumes:
+      postgres:
+      pgadmin:
